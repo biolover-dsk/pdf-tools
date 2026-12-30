@@ -3,6 +3,8 @@ import 'feedback.dart';
 import 'merge.dart';
 import 'pages.dart';
 import 'part5.dart';
+import 'part6.dart';
+import 'part7.dart';
 import 'password.dart';
 import 'theme.dart';
 import 'split.dart';
@@ -127,20 +129,20 @@ class Home extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _section('Convert', [
-            _tool(context, LogoKind.wordToPdf, 'Word to PDF', Colors.blue),
-            _tool(context, LogoKind.pdfToWord, 'PDF to Word', Colors.red),
+            _tool(context, LogoKind.wordToPdf, 'Word to PDF', Colors.blue, const OfficeTool(mode: OfficeMode.wordToPdf)),
+            _tool(context, LogoKind.pdfToWord, 'PDF to Word', Colors.red, const OfficeTool(mode: OfficeMode.pdfToWord)),
             _tool(context, LogoKind.imageToPdf, 'Image to PDF', Colors.green, const Merge(images: true)),
             _tool(context, LogoKind.scan, 'Scan to PDF', Colors.teal, const ScanToPdf()),
             _tool(context, LogoKind.textToPdf, 'Text to PDF', Colors.orange, const TextToPdf()),
             _tool(context, LogoKind.pdfToImage, 'PDF to image', Colors.purple, const PdfConvertTool(mode: ConvertMode.toImages)),
             _tool(context, LogoKind.longImage, 'Long image', Colors.indigo, const PdfConvertTool(mode: ConvertMode.longImage)),
-            _tool(context, LogoKind.excelToPdf, 'Excel to PDF', Colors.green),
+            _tool(context, LogoKind.excelToPdf, 'Excel to PDF', Colors.green, const OfficeTool(mode: OfficeMode.excelToPdf)),
           ]),
           _section('Edit', [
-            _tool(context, LogoKind.editText, 'Edit text', Colors.blue),
-            _tool(context, LogoKind.addText, 'Add text', Colors.teal),
-            _tool(context, LogoKind.annotate, 'Annotate', Colors.purple),
-            _tool(context, LogoKind.sign, 'Sign', Colors.pink),
+            _tool(context, LogoKind.editText, 'Edit text', Colors.blue, const DrawTool(mode: DrawMode.editText)),
+            _tool(context, LogoKind.addText, 'Add text', Colors.teal, const DrawTool(mode: DrawMode.addText)),
+            _tool(context, LogoKind.annotate, 'Annotate', Colors.purple, const DrawTool(mode: DrawMode.annotate)),
+            _tool(context, LogoKind.sign, 'Sign', Colors.pink, const DrawTool(mode: DrawMode.sign)),
             _tool(context, LogoKind.watermark, 'Add watermark', Colors.cyan, const StampTool(mode: StampMode.watermark)),
             _tool(context, LogoKind.pageNumbers, 'Page numbers', Colors.orange, const StampTool(mode: StampMode.pageNumbers)),
             _tool(context, LogoKind.rotate, 'Rotate', Colors.indigo, const PagesTool(mode: PagesMode.rotate)),
@@ -155,12 +157,12 @@ class Home extends StatelessWidget {
             _tool(context, LogoKind.unlock, 'Unlock', Colors.green, const PasswordTool(lock: false)),
           ]),
           _section('Other', [
-            _tool(context, LogoKind.recent, 'Recent', Colors.blue),
-            _tool(context, LogoKind.favorite, 'Favorite', Colors.red),
-            _tool(context, LogoKind.folder, 'Folder', Colors.amber),
-            _tool(context, LogoKind.importFile, 'Import', Colors.teal),
-            _tool(context, LogoKind.recycle, 'Recycle bin', Colors.grey),
-            _tool(context, LogoKind.printDoc, 'Print', Colors.indigo),
+            _tool(context, LogoKind.recent, 'Recent', Colors.blue, const LibraryTool(mode: LibraryMode.recent)),
+            _tool(context, LogoKind.favorite, 'Favorite', Colors.red, const LibraryTool(mode: LibraryMode.favorite)),
+            _tool(context, LogoKind.folder, 'Folder', Colors.amber, const LibraryTool(mode: LibraryMode.folder)),
+            _tool(context, LogoKind.importFile, 'Import', Colors.teal, const LibraryTool(mode: LibraryMode.importFile)),
+            _tool(context, LogoKind.recycle, 'Recycle bin', Colors.grey, const LibraryTool(mode: LibraryMode.recycle)),
+            _tool(context, LogoKind.printDoc, 'Print', Colors.indigo, const PrintTool()),
           ]),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 28),
