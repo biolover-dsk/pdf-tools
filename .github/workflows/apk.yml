@@ -26,6 +26,19 @@ jobs:
           cp -r /tmp/our-lib lib
           cp /tmp/our-pubspec.yaml pubspec.yaml
           sed -i 's/android:label="[^"]*"/android:label="PDF Tools SHUBH"/' android/app/src/main/AndroidManifest.xml
+          # SP logo app icon (sab densities + adaptive)
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p android/app/src/main/res/mipmap-$d
+            cp native/icons/mipmap-$d/*.png android/app/src/main/res/mipmap-$d/
+          done
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cp native/icons/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp native/icons/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          sed -i 's|android:icon="[^"]*"|android:icon="@mipmap/ic_launcher"|' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon' android/app/src/main/AndroidManifest.xml || sed -i 's|android:icon="@mipmap/ic_launcher"|android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"|' android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/drawable-v21
+          cp assets/splash.png android/app/src/main/res/drawable/launch_image.png
+          cp assets/splash.png android/app/src/main/res/drawable-v21/launch_image.png
           python3 - <<'EOF'
           import pathlib, glob
           # Part 9: native/MainActivity.kt splice karo (package line generated wali rakho)
