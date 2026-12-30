@@ -280,7 +280,7 @@ class _SplitState extends State<Split> {
         final out = PdfDocument();
         copyPages(src, out, part.pages);
         src.dispose();
-        final file = await writePdf(out, part.name.text);
+        final file = await writePdf(out, part.name.text, applyWatermark: true);
         files.add(XFile(file.path));
         donePages += part.pages.length;
       }

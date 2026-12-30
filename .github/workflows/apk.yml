@@ -43,7 +43,49 @@ jobs:
           if 'USE_BIOMETRIC' not in t:
               t=t.replace('<application',
                 '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>\n    <application',1)
-              m.write_text(t)
+          # Part 10/11: Open-With intent, WhatsApp/Telegram queries, FileProvider
+          t=m.read_text()
+          if 'application/pdf' not in t:
+              intent_filter = (
+                  '<intent-filter>\n'
+                  '                <action android:name="android.intent.action.VIEW"/>\n'
+                  '                <category android:name="android.intent.category.DEFAULT"/>\n'
+                  '                <category android:name="android.intent.category.BROWSABLE"/>\n'
+                  '                <data android:scheme="content"/>\n'
+                  '                <data android:scheme="file"/>\n'
+                  '                <data android:mimeType="application/pdf"/>\n'
+                  '            </intent-filter>\n            ')
+              # MainActivity ke pehle </intent-filter> ke baad jodo
+              idx=t.find('</intent-filter>')
+              if idx!=-1:
+                  end=idx+len('</intent-filter>')
+                  t=t[:end]+'\n            '+intent_filter+t[end:]
+          if 'com.whatsapp' not in t:
+              queries = (
+                  '<queries>\n'
+                  '        <package android:name="com.whatsapp"/>\n'
+                  '        <package android:name="org.telegram.messenger"/>\n'
+                  '    </queries>\n    ')
+              t=t.replace('<application', queries+'<application',1)
+          if 'fileprovider' not in t:
+              provider = (
+                  '<provider android:name="androidx.core.content.FileProvider" '
+                  'android:authorities="${applicationId}.fileprovider" '
+                  'android:exported="false" android:grantUriPermissions="true">\n'
+                  '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" '
+                  'android:resource="@xml/file_paths"/>\n'
+                  '        </provider>\n        ')
+              t=t.replace('</application>', provider+'</application>',1)
+          m.write_text(t)
+          xml_dir=pathlib.Path('android/app/src/main/res/xml')
+          xml_dir.mkdir(parents=True, exist_ok=True)
+          (xml_dir/'file_paths.xml').write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n<paths>\n'
+              '    <cache-path name="cache" path="."/>\n'
+              '    <files-path name="files" path="."/>\n'
+              '    <external-cache-path name="extcache" path="."/>\n'
+              '</paths>\n')
+          print('manifest patched')
           # ML Kit Hindi (Devanagari) model + R8 band (missing script classes)
           kts=pathlib.Path('android/app/build.gradle.kts')
           if kts.exists():

@@ -9,6 +9,7 @@ import 'package:file_selector/file_selector.dart';
 import 'errors.dart';
 import 'feedback.dart';
 import 'settings.dart';
+import 'smart_save.dart';
 
 const watermarkText = 'SHUBHAM KUMAWAT';
 
@@ -109,7 +110,7 @@ String safeName(String name) =>
         : name.replaceAll(RegExp(r'[^\w\- ]'), '-').trim();
 
 Future<File> writePdf(PdfDocument doc, String name,
-    {String? password, bool applyWatermark = true}) async {
+    {String? password, bool applyWatermark = false}) async {
   if (applyWatermark && AppSettings.watermarkOn.value) await addWatermark(doc);
   if (password != null && password.isNotEmpty) {
     doc.security.userPassword = password;
@@ -131,9 +132,18 @@ Future<void> savePdf(BuildContext context, PdfDocument doc, String name) async {
 
 /// Save ke baad poochta hai: phone ke folder me save karo, share karo,
 /// ya sirf app me rakho. Folder picker phone ka apna hota hai.
-Future<void> saveFileFlow(BuildContext context, File file) async {
+Future<void> saveFileFlow(BuildContext context, File file,
+    {bool? initialWatermark}) async {
   if (!context.mounted) return;
   final name = file.path.split('/').last;
+  if (name.toLowerCase().endsWith('.pdf')) {
+    final bytes = await file.readAsBytes();
+    if (context.mounted) {
+      await saveSmart(context,
+          bytes: bytes, name: name, initialWatermark: initialWatermark);
+    }
+    return;
+  }
   final choice = await showModalBottomSheet<String>(
     context: context,
     shape: const RoundedRectangleBorder(

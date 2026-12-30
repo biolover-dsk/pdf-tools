@@ -618,7 +618,7 @@ class _StampToolState extends State<StampTool> {
         // Custom watermark lag chuka; default naam bhi chahiye agar custom alag hai.
         final file = await writePdf(out, '$base-watermark',
             applyWatermark: custom != watermarkText);
-        if (mounted) await saveFileFlow(context, file);
+        if (mounted) await saveFileFlow(context, file, initialWatermark: false);
       } else {
         for (var i = 0; i < out.pages.count; i++) {
           final page = out.pages[i];
