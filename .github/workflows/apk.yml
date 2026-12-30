@@ -27,6 +27,20 @@ jobs:
           cp /tmp/our-pubspec.yaml pubspec.yaml
           # App ka naam
           sed -i 's/android:label="[^"]*"/android:label="PDF Tools"/' android/app/src/main/AndroidManifest.xml
+          # image_picker lint crash workaround: release lint band karo
+          python3 - <<'EOF'
+          import pathlib
+          for fp in ['android/app/build.gradle.kts','android/app/build.gradle']:
+              p=pathlib.Path(fp)
+              if p.exists():
+                  t=p.read_text()
+                  if 'checkReleaseBuilds' not in t:
+                      if fp.endswith('.kts'):
+                          t=t.replace('android {','android {\n    lint { checkReleaseBuilds = false }',1)
+                      else:
+                          t=t.replace('android {','android {\n    lint { checkReleaseBuilds false }',1)
+                      p.write_text(t)
+          EOF
       - name: Get packages
         run: flutter pub get
       - name: Build APK
