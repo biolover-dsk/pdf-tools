@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'export.dart';
 import 'feedback.dart';
+import 'image_scan_pdf.dart';
 import 'merge.dart';
 import 'pages.dart';
 import 'part5.dart';
@@ -126,8 +127,8 @@ class ToolsPage extends StatelessWidget {
           _section('Convert', [
             _tool(context, LogoKind.wordToPdf, 'Word to PDF', Colors.blue, const OfficeTool(mode: OfficeMode.wordToPdf)),
             _tool(context, LogoKind.pdfToWord, 'PDF to Word', Colors.red, const OfficeTool(mode: OfficeMode.pdfToWord)),
-            _tool(context, LogoKind.imageToPdf, 'Image to PDF', Colors.green, const Merge(images: true)),
-            _tool(context, LogoKind.scan, 'Scan to PDF', Colors.teal, const ScanToPdf()),
+            _tool(context, LogoKind.imageToPdf, 'Image to PDF', Colors.green, const ImageScanPdfTool(mode: ImagePdfMode.image)),
+            _tool(context, LogoKind.scan, 'Scan to PDF', Colors.teal, const ImageScanPdfTool(mode: ImagePdfMode.scan)),
             _tool(context, LogoKind.textToPdf, 'Text to PDF', Colors.orange, const TextToPdf()),
             _tool(context, LogoKind.pdfToImage, 'PDF to image', Colors.purple, const ExportTool(long: false)),
             _tool(context, LogoKind.longImage, 'Long image', Colors.indigo, const ExportTool(long: true)),
