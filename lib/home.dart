@@ -17,6 +17,7 @@ import 'part6.dart';
 import 'part7.dart';
 import 'part8.dart';
 import 'part13.dart';
+import 'part15.dart';
 import 'password.dart';
 import 'settings.dart';
 import 'theme.dart';
@@ -136,12 +137,12 @@ class ToolsPage extends StatelessWidget {
             _tool(context, LogoKind.excelToPdf, 'Excel to PDF', Colors.green, const OfficeTool(mode: OfficeMode.excelToPdf)),
           ]),
           _section('Edit', [
-            _tool(context, LogoKind.editText, 'Edit text', Colors.blue, const DrawTool(mode: DrawMode.editText)),
-            _tool(context, LogoKind.addText, 'Add text', Colors.teal, const DrawTool(mode: DrawMode.addText)),
+            _tool(context, LogoKind.editText, 'Edit text', Colors.blue, const ProEditorTool(mode: ProMode.editText)),
+            _tool(context, LogoKind.addText, 'Add text', Colors.teal, const ProEditorTool(mode: ProMode.addText)),
             _tool(context, LogoKind.annotate, 'Annotate', Colors.purple, const DrawTool(mode: DrawMode.annotate)),
-            _tool(context, LogoKind.sign, 'Sign', Colors.pink, const DrawTool(mode: DrawMode.sign)),
-            _tool(context, LogoKind.watermark, 'Add watermark', Colors.cyan, const StampTool(mode: StampMode.watermark)),
-            _tool(context, LogoKind.pageNumbers, 'Page numbers', Colors.orange, const StampTool(mode: StampMode.pageNumbers)),
+            _tool(context, LogoKind.sign, 'Sign', Colors.pink, const ProEditorTool(mode: ProMode.sign)),
+            _tool(context, LogoKind.watermark, 'Add watermark', Colors.cyan, const ProEditorTool(mode: ProMode.watermark)),
+            _tool(context, LogoKind.pageNumbers, 'Page numbers', Colors.orange, const ProEditorTool(mode: ProMode.pageNumbers)),
             _tool(context, LogoKind.rotate, 'Rotate', Colors.indigo, const PagesTool(mode: PagesMode.rotate)),
           ]),
           _section('Manage', [
