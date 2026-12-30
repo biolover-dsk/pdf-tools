@@ -66,10 +66,12 @@ class _PagesToolState extends State<PagesTool> {
         showActionFeedback(context, FeedbackKind.page,
             message: '$count pages mil gaye');
       }
+      var i = 0;
       await for (final page in Printing.raster(data, dpi: 55)) {
         final png = await page.toPng();
         if (!mounted) return;
-        setState(() => thumbs[page.pageNumber] = png);
+        final index = i++;
+        setState(() => thumbs[index] = png);
       }
     } catch (e) {
       if (mounted) {

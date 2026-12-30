@@ -108,10 +108,12 @@ class _SplitState extends State<Split> {
 
   Future<void> _renderThumbs(Uint8List data, int count) async {
     try {
+      var i = 0;
       await for (final page in Printing.raster(data, dpi: 55)) {
         final png = await page.toPng();
         if (!mounted) return;
-        setState(() => thumbs[page.pageNumber] = png);
+        final index = i++;
+        setState(() => thumbs[index] = png);
       }
     } catch (_) {
       // Thumbnail na bane to bhi number wale dabbe dikhenge.
