@@ -322,7 +322,7 @@ class _PrintToolState extends State<PrintTool> {
                   ? null
                   : () async {
                       showActionFeedback(context, FeedbackKind.print, message: 'Print khul raha hai');
-                      await Printing.layoutPdf(onLayout: (_) async => bytes!, name: name);
+                      await Printing.layoutPdf(onLayout: (_) async => bytes!, name: name ?? 'document');
                     },
               icon: const Icon(Icons.print),
               label: const Text('Print karo'),
