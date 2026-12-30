@@ -114,7 +114,6 @@ class _SplitState extends State<Split> {
             message: '$count pages mil gaye');
       }
     } catch (e) {
-      progress.close(context);
       if (mounted) {
         await showError(context, e);
       }
@@ -347,6 +346,7 @@ class _SplitState extends State<Split> {
                           child: Icon(Icons.picture_as_pdf,
                               color: Color(0xFFF15BB5), size: 34),
                         ),
+                      ),
                       ),
               ),
             ),
