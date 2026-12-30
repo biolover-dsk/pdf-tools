@@ -58,5 +58,5 @@ Future<File> writePdf(PdfDocument doc, String name) async {
 
 Future<void> savePdf(BuildContext context, PdfDocument doc, String name) async {
   final file = await writePdf(doc, name);
-  await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+  await Share.shareXFiles([XFile(file.path)]);
 }

@@ -80,7 +80,7 @@ class _SplitState extends State<Split> {
         files.add(XFile(file.path));
       }
       if (files.isNotEmpty) {
-        await SharePlus.instance.share(ShareParams(files: files));
+        await Share.shareXFiles(files);
       }
     } catch (e) {
       if (mounted) {

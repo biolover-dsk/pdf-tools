@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Split;
 import 'merge.dart';
 import 'split.dart';
 import 'tool_logo.dart';
