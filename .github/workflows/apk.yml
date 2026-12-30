@@ -1,4 +1,4 @@
-name: Build PDF Tools APK
+name: Build PDF Tools SHUBH APK
 
 on:
   push:
@@ -25,11 +25,21 @@ jobs:
           rm -rf lib
           cp -r /tmp/our-lib lib
           cp /tmp/our-pubspec.yaml pubspec.yaml
-          # App ka naam
-          sed -i 's/android:label="[^"]*"/android:label="PDF Tools"/' android/app/src/main/AndroidManifest.xml
-          # image_picker lint crash workaround: release lint band karo
+          sed -i 's/android:label="[^"]*"/android:label="PDF Tools SHUBH"/' android/app/src/main/AndroidManifest.xml
           python3 - <<'EOF'
-          import pathlib
+          import pathlib, glob
+          # local_auth ke liye FragmentActivity + biometric permission
+          for fp in glob.glob('android/app/src/main/kotlin/**/MainActivity.kt', recursive=True):
+              p=pathlib.Path(fp); t=p.read_text()
+              t=t.replace('import io.flutter.embedding.android.FlutterActivity',
+                          'import io.flutter.embedding.android.FlutterFragmentActivity')
+              t=t.replace(': FlutterActivity()', ': FlutterFragmentActivity()')
+              p.write_text(t); print('MainActivity:', fp)
+          m=pathlib.Path('android/app/src/main/AndroidManifest.xml'); t=m.read_text()
+          if 'USE_BIOMETRIC' not in t:
+              t=t.replace('<application',
+                '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>\n    <application',1)
+              m.write_text(t)
           for fp in ['android/app/build.gradle.kts','android/app/build.gradle']:
               p=pathlib.Path(fp)
               if p.exists():
@@ -43,9 +53,23 @@ jobs:
           EOF
       - name: Get packages
         run: flutter pub get
-      - name: Build APK
-        run: flutter build apk --release
+      - name: Build APK (unsigned, apni key se sign hoga)
+        run: flutter build apk --release --build-number=${{ github.run_number }} --no-shrink
+      - name: Sign with own key (alias shubham)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE }}
+          KEYPASS: ${{ secrets.KEYPASS }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > /tmp/release.jks
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          echo "apksigner: $APKSIGNER"
+          "$APKSIGNER" sign --ks /tmp/release.jks --ks-key-alias shubham \
+            --ks-pass "pass:$KEYPASS" --key-pass "pass:$KEYPASS" \
+            --out PDF-Tools-SHUBH.apk \
+            build/app/outputs/flutter-apk/app-release.apk
+          "$APKSIGNER" verify --print-certs PDF-Tools-SHUBH.apk | head -5
+          rm -f /tmp/release.jks
       - uses: actions/upload-artifact@v4
         with:
-          name: pdf-tools-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: pdf-tools-shubh-apk
+          path: PDF-Tools-SHUBH.apk

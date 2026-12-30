@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
+import 'errors.dart';
 import 'feedback.dart';
 import 'theme.dart';
 import 'utils.dart';
@@ -36,10 +37,7 @@ Future<File> writeBytes(String name, List<int> bytes) async {
   return f;
 }
 
-void err(BuildContext c, Object e) {
-  showActionFeedback(c, FeedbackKind.error);
-  ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text('Error: $e')));
-}
+void err(BuildContext c, Object e) => showError(c, e);
 
 Widget pdfPickerCard(String? name, int pages, VoidCallback onTap) => Card(
       child: ListTile(
@@ -412,7 +410,7 @@ class _PdfConvertToolState extends State<PdfConvertTool> {
         showActionFeedback(context, FeedbackKind.image,
             message: 'Long image ban gayi');
         await Future<void>.delayed(const Duration(milliseconds: 600));
-        await Share.shareXFiles([XFile(f.path)]);
+        if (mounted) await saveFileFlow(context, f);
         if (mounted) showActionFeedback(context, FeedbackKind.save);
       } else {
         // Compress
@@ -447,7 +445,7 @@ class _PdfConvertToolState extends State<PdfConvertTool> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text('Size: ${fmt(bytes!.length)} → ${fmt(after)}')));
         await Future<void>.delayed(const Duration(milliseconds: 700));
-        await Share.shareXFiles([XFile(file.path)]);
+        if (mounted) await saveFileFlow(context, file);
         if (mounted) showActionFeedback(context, FeedbackKind.save);
       }
     } catch (e) {
@@ -620,7 +618,7 @@ class _StampToolState extends State<StampTool> {
         // Custom watermark lag chuka; default naam bhi chahiye agar custom alag hai.
         final file = await writePdf(out, '$base-watermark',
             applyWatermark: custom != watermarkText);
-        await Share.shareXFiles([XFile(file.path)]);
+        if (mounted) await saveFileFlow(context, file);
       } else {
         for (var i = 0; i < out.pages.count; i++) {
           final page = out.pages[i];

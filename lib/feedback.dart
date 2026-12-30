@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'settings.dart';
 
 /// Har action ka apna animation + sound:
 /// lock = taala band, unlock = taala khula, save = tick,
@@ -44,7 +45,7 @@ class SoundSettings {
 final _player = AudioPlayer();
 
 Future<void> playFeedbackSound(FeedbackKind kind) async {
-  if (SoundSettings.muted.value) return;
+  if (SoundSettings.muted.value || !AppSettings.soundOn.value) return;
   try {
     await _player.stop();
     await _player.play(AssetSource('sounds/${kind == FeedbackKind.importFile ? 'import' : kind.name}.wav'));
@@ -100,7 +101,7 @@ void showActionFeedback(
   bool big = true,
 }) {
   playFeedbackSound(kind);
-  if (!big) return;
+  if (!big || !AppSettings.animationOn.value) return;
   final overlay = Overlay.maybeOf(context);
   if (overlay == null) return;
   late OverlayEntry entry;
@@ -137,7 +138,7 @@ class _FeedbackOverlayState extends State<_FeedbackOverlay>
     super.initState();
     _c = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 950),
+      duration: const Duration(milliseconds: 560),
     )..forward().whenComplete(widget.onDone);
   }
 

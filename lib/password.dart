@@ -78,7 +78,7 @@ class _PasswordToolState extends State<PasswordTool> {
       showActionFeedback(
           context, widget.lock ? FeedbackKind.lock : FeedbackKind.unlock);
       await Future<void>.delayed(const Duration(milliseconds: 750));
-      await Share.shareXFiles([XFile(file.path)]);
+      if (mounted) await saveFileFlow(context, file);
       if (mounted) showActionFeedback(context, FeedbackKind.save);
     } catch (e) {
       if (mounted) {

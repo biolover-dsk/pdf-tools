@@ -5,6 +5,10 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'package:file_selector/file_selector.dart';
+import 'errors.dart';
+import 'feedback.dart';
+import 'settings.dart';
 
 const watermarkText = 'SHUBHAM KUMAWAT';
 
@@ -106,7 +110,7 @@ String safeName(String name) =>
 
 Future<File> writePdf(PdfDocument doc, String name,
     {String? password, bool applyWatermark = true}) async {
-  if (applyWatermark) await addWatermark(doc);
+  if (applyWatermark && AppSettings.watermarkOn.value) await addWatermark(doc);
   if (password != null && password.isNotEmpty) {
     doc.security.userPassword = password;
     doc.security.ownerPassword = password;
@@ -122,5 +126,79 @@ Future<File> writePdf(PdfDocument doc, String name,
 
 Future<void> savePdf(BuildContext context, PdfDocument doc, String name) async {
   final file = await writePdf(doc, name);
-  await Share.shareXFiles([XFile(file.path)]);
+  if (context.mounted) await saveFileFlow(context, file);
+}
+
+/// Save ke baad poochta hai: phone ke folder me save karo, share karo,
+/// ya sirf app me rakho. Folder picker phone ka apna hota hai.
+Future<void> saveFileFlow(BuildContext context, File file) async {
+  if (!context.mounted) return;
+  final name = file.path.split('/').last;
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(
+                AppSettings.t('File app me save ho gayi hai. Ab kya karein?',
+                    'Saved in the app. What next?'),
+                style: const TextStyle(color: Colors.black54)),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(ctx, 'folder'),
+              icon: const Icon(Icons.folder_open),
+              label: Text(AppSettings.t(
+                  'Phone ke folder me save karo', 'Save to a phone folder')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pop(ctx, 'share'),
+              icon: const Icon(Icons.share),
+              label: Text(AppSettings.t('Share karo', 'Share')),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'keep'),
+              child: Text(AppSettings.t(
+                  'Sirf app me rakho (Recent me milegi)',
+                  'Keep in app only (see Recent)')),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (!context.mounted) return;
+  try {
+    if (choice == 'folder') {
+      final ext = name.contains('.') ? name.split('.').last : 'pdf';
+      final loc = await getSaveLocation(
+        acceptedTypeGroups: [XTypeGroup(label: ext.toUpperCase(), extensions: [ext])],
+        suggestedName: name,
+      );
+      if (loc == null) return;
+      final bytes = await file.readAsBytes();
+      await XFile.fromData(bytes, name: name).saveTo(loc.path);
+      if (context.mounted) {
+        showActionFeedback(context, FeedbackKind.save,
+            message: AppSettings.t('Phone me save ho gaya', 'Saved to phone'));
+      }
+    } else if (choice == 'share') {
+      await Share.shareXFiles([XFile(file.path)]);
+    }
+  } catch (e) {
+    if (context.mounted) await showError(context, e);
+  }
 }

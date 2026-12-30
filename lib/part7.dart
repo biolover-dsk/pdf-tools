@@ -203,7 +203,7 @@ class _OfficeToolState extends State<OfficeTool> {
         if (!mounted) return;
         showActionFeedback(context, FeedbackKind.convert, message: 'Word file ban gayi');
         await Future<void>.delayed(const Duration(milliseconds: 600));
-        await Share.shareXFiles([XFile(file.path)]);
+        if (mounted) await saveFileFlow(context, file);
       } else {
         final text = widget.mode == OfficeMode.wordToPdf
             ? docxText(bytes)

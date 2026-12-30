@@ -131,7 +131,7 @@ class _PagesToolState extends State<PagesTool> {
       };
       showActionFeedback(context, kind);
       await Future<void>.delayed(const Duration(milliseconds: 650));
-      await Share.shareXFiles([XFile(file.path)]);
+      if (mounted) await saveFileFlow(context, file);
       if (mounted) showActionFeedback(context, FeedbackKind.save);
     } catch (e) {
       if (mounted) {

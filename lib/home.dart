@@ -5,7 +5,9 @@ import 'pages.dart';
 import 'part5.dart';
 import 'part6.dart';
 import 'part7.dart';
+import 'part8.dart';
 import 'password.dart';
+import 'settings.dart';
 import 'theme.dart';
 import 'split.dart';
 import 'tool_logo.dart';
@@ -42,6 +44,11 @@ class Home extends StatelessWidget {
         LogoKind.importFile => FeedbackKind.importFile,
         LogoKind.recycle => FeedbackKind.recycle,
         LogoKind.printDoc => FeedbackKind.print,
+        LogoKind.ocr => FeedbackKind.scan,
+        LogoKind.readAloud => FeedbackKind.text,
+        LogoKind.batch => FeedbackKind.success,
+        LogoKind.privateFolder => FeedbackKind.lock,
+        LogoKind.settings => FeedbackKind.tap,
       };
 
   Widget _tool(BuildContext context, LogoKind kind, String name, Color color, [Widget? page]) {
@@ -51,10 +58,10 @@ class Home extends StatelessWidget {
         // Har tool khulte waqt usi style ki animation + halki sound.
         showActionFeedback(context, _feedbackFor(kind), message: name);
         if (page != null) {
-          await Future<void>.delayed(const Duration(milliseconds: 550));
+          await Future<void>.delayed(const Duration(milliseconds: 380));
           if (context.mounted) _open(context, page);
         } else {
-          await Future<void>.delayed(const Duration(milliseconds: 550));
+          await Future<void>.delayed(const Duration(milliseconds: 380));
           if (context.mounted) {
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text('$name jald aayega')));
@@ -104,7 +111,7 @@ class Home extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PDF Tools'),
+        title: const Text('PDF Tools SHUBH'),
         actions: [
           ValueListenableBuilder<bool>(
             valueListenable: SoundSettings.muted,
@@ -114,6 +121,7 @@ class Home extends StatelessWidget {
                   color: kPrimary),
               onPressed: () {
                 SoundSettings.muted.value = !muted;
+                AppSettings.setSound(muted);
                 if (!muted) {
                   // band karte waqt chup, on karte waqt chhoti si awaaz
                 } else {
@@ -163,6 +171,13 @@ class Home extends StatelessWidget {
             _tool(context, LogoKind.importFile, 'Import', Colors.teal, const LibraryTool(mode: LibraryMode.importFile)),
             _tool(context, LogoKind.recycle, 'Recycle bin', Colors.grey, const LibraryTool(mode: LibraryMode.recycle)),
             _tool(context, LogoKind.printDoc, 'Print', Colors.indigo, const PrintTool()),
+          ]),
+          _section(AppSettings.t('More — naye tools', 'More — new tools'), [
+            _tool(context, LogoKind.ocr, 'OCR', Colors.teal, const OcrTool()),
+            _tool(context, LogoKind.readAloud, 'Read aloud', Colors.deepOrange, const ReadAloudTool()),
+            _tool(context, LogoKind.batch, 'Batch', Colors.indigo, const BatchTool()),
+            _tool(context, LogoKind.privateFolder, 'Private folder', Colors.brown, const PrivateFolderTool()),
+            _tool(context, LogoKind.settings, 'Settings', Colors.blueGrey, const SettingsPage()),
           ]),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 28),

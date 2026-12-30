@@ -7,6 +7,7 @@ enum LogoKind {
   excelToPdf, editText, addText, annotate, sign, watermark, pageNumbers,
   rotate, split, merge, managePages, deletePages, compress, lock, unlock,
   recent, favorite, folder, importFile, recycle, printDoc,
+  ocr, readAloud, batch, privateFolder, settings,
 }
 
 class ToolLogo extends StatelessWidget {
@@ -285,6 +286,22 @@ class _LogoPainter extends CustomPainter {
       case LogoKind.printDoc:
         icon(c, Icons.print, const Offset(28, 24), 36);
         doc(c, const Rect.fromLTWH(18, 34, 20, 18), 'PDF', red);
+      case LogoKind.ocr:
+        doc(c, const Rect.fromLTWH(8, 8, 26, 36), 'TXT', green);
+        icon(c, Icons.document_scanner, const Offset(43, 38), 24, Colors.cyanAccent);
+      case LogoKind.readAloud:
+        doc(c, const Rect.fromLTWH(8, 10, 24, 34), 'PDF', red);
+        icon(c, Icons.volume_up, const Offset(43, 30), 26, Colors.amber);
+      case LogoKind.batch:
+        doc(c, const Rect.fromLTWH(4, 14, 16, 24), 'PDF', red);
+        doc(c, const Rect.fromLTWH(20, 10, 16, 24), 'PDF', red);
+        doc(c, const Rect.fromLTWH(36, 14, 16, 24), 'PDF', red);
+        icon(c, Icons.bolt, const Offset(28, 46), 18, Colors.amber);
+      case LogoKind.privateFolder:
+        icon(c, Icons.folder, const Offset(26, 26), 42, Colors.amber);
+        icon(c, Icons.lock, const Offset(43, 40), 20, Colors.pinkAccent);
+      case LogoKind.settings:
+        icon(c, Icons.settings, const Offset(28, 28), 42);
     }
   }
 

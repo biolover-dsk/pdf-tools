@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'errors.dart';
 import 'feedback.dart';
 import 'theme.dart';
 import 'utils.dart';
@@ -52,8 +53,23 @@ class _SplitState extends State<Split> {
   bool busy = false;
   bool loadingThumbs = false;
 
-  /// Har page ki chhoti tasveer (thumbnail).
+  /// Har page ki chhoti tasveer (thumbnail) — sirf dikhne wale pages
+  /// bante hain (lazy), isliye 1000+ page wali PDF bhi atakti nahi.
+  final Map<int, Future<Uint8List?>> _thumbFutures = {};
   final Map<int, Uint8List> thumbs = {};
+
+  Future<Uint8List?> _thumb(int i) {
+    return _thumbFutures.putIfAbsent(i, () async {
+      try {
+        await for (final page in Printing.raster(bytes!, pages: [i], dpi: 55)) {
+          final png = await page.toPng();
+          thumbs[i] = png;
+          return png;
+        }
+      } catch (_) {}
+      return null;
+    });
+  }
 
   /// Abhi chune hue pages, chunne ke order me.
   final List<int> selection = [];
@@ -88,37 +104,20 @@ class _SplitState extends State<Split> {
         fileName = file.name;
         total = count;
         thumbs.clear();
+        _thumbFutures.clear();
         selection.clear();
         outputs.clear();
-        loadingThumbs = true;
+        loadingThumbs = false;
       });
       if (mounted) {
         showActionFeedback(context, FeedbackKind.add,
             message: '$count pages mil gaye');
       }
-      await _renderThumbs(data, count);
     } catch (e) {
+      progress.close(context);
       if (mounted) {
-        showActionFeedback(context, FeedbackKind.error);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('PDF khul nahi paya: $e')));
+        await showError(context, e);
       }
-    }
-  }
-
-  Future<void> _renderThumbs(Uint8List data, int count) async {
-    try {
-      var i = 0;
-      await for (final page in Printing.raster(data, dpi: 55)) {
-        final png = await page.toPng();
-        if (!mounted) return;
-        final index = i++;
-        setState(() => thumbs[index] = png);
-      }
-    } catch (_) {
-      // Thumbnail na bane to bhi number wale dabbe dikhenge.
-    } finally {
-      if (mounted) setState(() => loadingThumbs = false);
     }
   }
 
@@ -266,9 +265,17 @@ class _SplitState extends State<Split> {
       return;
     }
     setState(() => busy = true);
+    final progress = ProgressBox()..show(context, 'Split ho raha hai…');
     try {
       final files = <XFile>[];
+      var donePages = 0;
+      final totalPages = all.fold<int>(0, (s, e) => s + e.pages.length);
       for (final part in all) {
+        progress.update(
+            '$donePages / $totalPages pages ho gaye',
+            totalPages == 0 ? null : donePages / totalPages);
+        // UI ko saans lene do, app atke nahi.
+        await Future<void>.delayed(Duration.zero);
         if (part.pages.isEmpty) continue;
         final src = PdfDocument(inputBytes: bytes!);
         final out = PdfDocument();
@@ -276,7 +283,9 @@ class _SplitState extends State<Split> {
         src.dispose();
         final file = await writePdf(out, part.name.text);
         files.add(XFile(file.path));
+        donePages += part.pages.length;
       }
+      progress.close(context);
       if (files.isNotEmpty && mounted) {
         showActionFeedback(context, FeedbackKind.split);
         await Future<void>.delayed(const Duration(milliseconds: 650));
@@ -287,10 +296,9 @@ class _SplitState extends State<Split> {
         }
       }
     } catch (e) {
+      progress.close(context);
       if (mounted) {
-        showActionFeedback(context, FeedbackKind.error);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+        await showError(context, e);
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -329,7 +337,11 @@ class _SplitState extends State<Split> {
                 borderRadius: BorderRadius.circular(12),
                 child: img != null
                     ? Image.memory(img, fit: BoxFit.cover)
-                    : Container(
+                    : FutureBuilder<Uint8List?>(
+                        future: _thumb(i),
+                        builder: (_, snap) => snap.data != null
+                            ? Image.memory(snap.data!, fit: BoxFit.cover)
+                            : Container(
                         color: const Color(0xFFF3EEFF),
                         child: const Center(
                           child: Icon(Icons.picture_as_pdf,
@@ -392,179 +404,145 @@ class _SplitState extends State<Split> {
     return Scaffold(
       appBar: AppBar(title: const Text('Split PDF')),
       body: PastelBackground(
-        child: ListView(
-          controller: _scroll,
+        child: Padding(
           padding: const EdgeInsets.all(16),
-          children: [
-            OutlinedButton.icon(
-              onPressed: busy ? null : pick,
-              icon: const Icon(Icons.upload_file),
-              label: Text(total > 0 ? '$fileName · $total pages' : fileName,
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
-            if (total == 0)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 18),
-                child: Text(
-                  'PDF chuno, phir pages ki tasveer par tap karke chuno.\n'
-                  'Lambe press se page bada dikhega.',
-                  style: TextStyle(color: kMuted, height: 1.5),
-                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton.icon(
+                onPressed: busy ? null : pick,
+                icon: const Icon(Icons.upload_file),
+                label: Text(total > 0 ? '$fileName · $total pages' : fileName,
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
-            if (total > 0) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Row(
+              if (total == 0)
+                const Expanded(
+                  child: Center(
+                    child: Text(
+                      'PDF chuno, phir pages ki tasveer par tap karke chuno.\n'
+                      'Lambe press se page bada dikhega.\n'
+                      '1000+ pages wali PDF bhi chalegi.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: kMuted, height: 1.5),
+                    ),
+                  ),
+                )
+              else ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    selection.isEmpty
+                        ? 'Pages par tap karke chuno'
+                        : '${selection.length} page chune gaye',
+                    style: const TextStyle(
+                        color: kInk, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                // Lazy grid: sirf dikhne wale pages render hote hain.
+                Expanded(
+                  child: GridView.builder(
+                    controller: _scroll,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.72,
+                    ),
+                    itemCount: total,
+                    itemBuilder: (_, i) => _thumbCell(i),
+                  ),
+                ),
+                ExpansionTile(
+                  title: const Text('Number likh kar chuno (1-3,5)'),
                   children: [
-                    Expanded(
-                      child: Text(
-                        selection.isEmpty
-                            ? 'Pages par tap karke chuno'
-                            : '${selection.length} page chune gaye',
-                        style: const TextStyle(
-                            color: kInk, fontWeight: FontWeight.w700),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _rangeController,
+                              decoration: const InputDecoration(
+                                  hintText: 'jaise 1-3,5'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          FilledButton(
+                            onPressed: _applyRange,
+                            style: FilledButton.styleFrom(
+                                minimumSize: const Size(90, 50)),
+                            child: const Text('Chuno'),
+                          ),
+                        ],
                       ),
                     ),
-                    if (loadingThumbs)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2.4),
-                      ),
                   ],
                 ),
-              ),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.72,
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: busy ? null : _continue,
+                        icon: const Icon(Icons.arrow_forward),
+                        label: const Text('Continue'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: busy ? null : _addMore,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add'),
+                      ),
+                    ),
+                  ],
                 ),
-                itemCount: total,
-                itemBuilder: (_, i) => _thumbCell(i),
-              ),
-              const SizedBox(height: 14),
-              ExpansionTile(
-                title: const Text('Number likh kar chuno (1-3,5)'),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _rangeController,
+              ],
+              if (outputs.isNotEmpty)
+                ExpansionTile(
+                  title: Text('Banayi hui files (${outputs.length})'),
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 180),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: outputs.length,
+                        itemBuilder: (_, i) => ListTile(
+                          leading: const Icon(Icons.picture_as_pdf,
+                              color: Color(0xFFF15BB5)),
+                          title: TextField(
+                            controller: outputs[i].name,
                             decoration: const InputDecoration(
-                                hintText: 'jaise 1-3,5'),
+                                labelText: 'File ka naam', isDense: true),
+                          ),
+                          subtitle: Text(
+                              'Pages: ${outputs[i].pages.map((e) => e + 1).join(', ')}'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline,
+                                color: Color(0xFFF15BB5)),
+                            onPressed: () {
+                              setState(() {
+                                outputs[i].name.dispose();
+                                outputs.removeAt(i);
+                              });
+                              showActionFeedback(
+                                  context, FeedbackKind.delete);
+                            },
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        FilledButton(
-                          onPressed: _applyRange,
-                          style: FilledButton.styleFrom(
-                              minimumSize: const Size(90, 50)),
-                          child: const Text('Chuno'),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: busy ? null : _continue,
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Continue'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: busy ? null : _addMore,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (outputs.isNotEmpty) ...[
-              const Padding(
-                padding: EdgeInsets.only(top: 22, bottom: 8),
-                child: Text('Banayi hui files',
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: kInk)),
-              ),
-              for (int i = 0; i < outputs.length; i++)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEAF2FF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(Icons.picture_as_pdf,
-                              color: Color(0xFFF15BB5)),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              TextField(
-                                controller: outputs[i].name,
-                                decoration: const InputDecoration(
-                                    labelText: 'File ka naam',
-                                    isDense: true),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Pages: ${outputs[i].pages.map((p) => p + 1).join(', ')}',
-                                style: const TextStyle(
-                                    color: kMuted, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline,
-                              color: Color(0xFFF15BB5)),
-                          onPressed: () {
-                            setState(() {
-                              outputs[i].name.dispose();
-                              outputs.removeAt(i);
-                            });
-                            showActionFeedback(
-                                context, FeedbackKind.delete);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
+                  ],
                 ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: (busy || bytes == null) ? null : save,
+                icon: const Icon(Icons.call_split),
+                label: Text(busy ? 'Ban raha hai…' : 'Split & Save'),
+              ),
             ],
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: (busy || bytes == null) ? null : save,
-              icon: const Icon(Icons.call_split),
-              label: Text(busy ? 'Ban raha hai…' : 'Split & Save'),
-            ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );

@@ -1,7 +1,7 @@
 name: pdf_tools
 description: "PDF Tools by SHUBHAM KUMAWAT - Convert, Edit, Manage PDFs"
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -19,6 +19,10 @@ dependencies:
   image: ^4.2.0
   image_picker: ^1.1.2
   archive: ^4.0.0
+  shared_preferences: ^2.3.2
+  google_mlkit_text_recognition: ^0.13.0
+  local_auth: ^2.3.0
+  flutter_tts: ^4.2.0
 
 dev_dependencies:
   flutter_test:
