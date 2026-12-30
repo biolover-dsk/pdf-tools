@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' hide Split;
+import 'feedback.dart';
 import 'merge.dart';
+import 'theme.dart';
 import 'split.dart';
 import 'tool_logo.dart';
 
@@ -13,6 +15,7 @@ class Home extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: () {
+        showActionFeedback(context, FeedbackKind.tap, big: false);
         if (page != null) {
           _open(context, page);
         } else {
@@ -28,7 +31,7 @@ class Home extends StatelessWidget {
           Text(
             name,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.white),
+             style: const TextStyle(fontSize: 12, color: kInk, fontWeight: FontWeight.w600),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -44,7 +47,7 @@ class Home extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 22, bottom: 12),
           child: Text(title,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.white)),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: kInk)),
         ),
         GridView.count(
           crossAxisCount: 4,
@@ -62,8 +65,29 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('PDF Tools')),
-      body: ListView(
+      appBar: AppBar(
+        title: const Text('PDF Tools'),
+        actions: [
+          ValueListenableBuilder<bool>(
+            valueListenable: SoundSettings.muted,
+            builder: (context, muted, _) => IconButton(
+              tooltip: muted ? 'Sound on karo' : 'Sound band karo',
+              icon: Icon(muted ? Icons.volume_off : Icons.volume_up,
+                  color: kPrimary),
+              onPressed: () {
+                SoundSettings.muted.value = !muted;
+                if (!muted) {
+                  // band karte waqt chup, on karte waqt chhoti si awaaz
+                } else {
+                  showActionFeedback(context, FeedbackKind.tap, big: false);
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+      body: PastelBackground(
+        child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _section('Convert', [
@@ -106,10 +130,11 @@ class Home extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 28),
             child: Center(
               child: Text('SHUBHAM KUMAWAT',
-                  style: TextStyle(color: Colors.grey, letterSpacing: 3, fontWeight: FontWeight.bold)),
+                  style: TextStyle(color: kMuted, letterSpacing: 3, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
+        ),
       ),
     );
   }

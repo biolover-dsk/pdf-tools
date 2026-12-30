@@ -1,6 +1,8 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'feedback.dart';
+import 'theme.dart';
 import 'utils.dart';
 
 class Merge extends StatefulWidget {
@@ -20,7 +22,13 @@ class _MergeState extends State<Merge> {
       extensions: widget.images ? ['jpg', 'jpeg', 'png'] : ['pdf'],
     );
     final chosen = await openFiles(acceptedTypeGroups: [group]);
-    if (chosen.isNotEmpty) setState(() => files.addAll(chosen));
+    if (chosen.isNotEmpty) {
+      setState(() => files.addAll(chosen));
+      if (mounted) {
+        showActionFeedback(context, FeedbackKind.add,
+            message: '${chosen.length} file add ho gayi');
+      }
+    }
   }
 
   Future<void> make() async {
@@ -47,10 +55,19 @@ class _MergeState extends State<Merge> {
         }
       }
       if (mounted) {
-        await savePdf(context, out, widget.images ? 'images' : 'merged');
+        showActionFeedback(
+            context,
+            widget.images ? FeedbackKind.success : FeedbackKind.merge,
+            message: widget.images ? 'PDF ban gaya' : 'Merge ho gaya');
+        await Future<void>.delayed(const Duration(milliseconds: 650));
+        if (mounted) {
+          await savePdf(context, out, widget.images ? 'images' : 'merged');
+        }
+        if (mounted) showActionFeedback(context, FeedbackKind.save);
       }
     } catch (e) {
       if (mounted) {
+        showActionFeedback(context, FeedbackKind.error);
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Error: $e')));
       }
@@ -63,7 +80,8 @@ class _MergeState extends State<Merge> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(widget.images ? 'Image to PDF' : 'Merge PDF')),
-      body: ReorderableListView.builder(
+      body: PastelBackground(
+        child: ReorderableListView.builder(
         padding: const EdgeInsets.all(16),
         header: OutlinedButton.icon(
           onPressed: pick,
@@ -73,7 +91,7 @@ class _MergeState extends State<Merge> {
         footer: const Padding(
           padding: EdgeInsets.only(top: 12),
           child: Text('Files ko upar-neeche drag karke order badal sakte hain.',
-              style: TextStyle(color: Colors.grey)),
+              style: TextStyle(color: kMuted)),
         ),
         itemCount: files.length,
         onReorder: (oldIndex, newIndex) {
@@ -92,11 +110,15 @@ class _MergeState extends State<Merge> {
               title: Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
-                onPressed: () => setState(() => files.removeAt(i)),
+                onPressed: () {
+                    setState(() => files.removeAt(i));
+                    showActionFeedback(context, FeedbackKind.delete);
+                  },
               ),
             ),
           );
         },
+        ),
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(16),

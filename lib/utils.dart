@@ -1,27 +1,65 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 const watermarkText = 'SHUBHAM KUMAWAT';
 
-void addWatermark(PdfDocument doc) {
+/// Photo watermark: agar assets/me.jpg rakhi ho to photo halki opacity me
+/// ghuma kar lagegi, warna naam wala text watermark lagega.
+List<int>? _photoBytes;
+bool _photoTried = false;
+
+Future<List<int>?> _loadPhoto() async {
+  if (_photoTried) return _photoBytes;
+  _photoTried = true;
+  try {
+    final data = await rootBundle.load('assets/me.jpg');
+    _photoBytes = data.buffer.asUint8List();
+  } catch (_) {
+    _photoBytes = null; // photo nahi hai, text watermark chalega
+  }
+  return _photoBytes;
+}
+
+Future<void> addWatermark(PdfDocument doc) async {
+  final photo = await _loadPhoto();
   for (int i = 0; i < doc.pages.count; i++) {
     final page = doc.pages[i];
     final g = page.graphics;
     final size = page.getClientSize();
     g.save();
-    g.setTransparency(0.12);
     g.translateTransform(size.width / 2, size.height / 2);
     g.rotateTransform(-35);
-    g.drawString(
-      watermarkText,
-      PdfStandardFont(PdfFontFamily.helvetica, 42, style: PdfFontStyle.bold),
-      brush: PdfSolidBrush(PdfColor(128, 128, 128)),
-      bounds: Rect.fromLTWH(-size.width / 2, -30, size.width, 60),
-      format: PdfStringFormat(alignment: PdfTextAlignment.center),
-    );
+    if (photo != null) {
+      g.setTransparency(0.16);
+      final side = math.min(size.width, size.height) * 0.62;
+      g.drawImage(
+        PdfBitmap(photo),
+        Rect.fromLTWH(-side / 2, -side / 2, side, side),
+      );
+      // Photo ke neeche naam bhi halka sa.
+      g.setTransparency(0.20);
+      g.drawString(
+        watermarkText,
+        PdfStandardFont(PdfFontFamily.helvetica, 26, style: PdfFontStyle.bold),
+        brush: PdfSolidBrush(PdfColor(90, 70, 140)),
+        bounds: Rect.fromLTWH(-size.width / 2, side / 2 + 8, size.width, 40),
+        format: PdfStringFormat(alignment: PdfTextAlignment.center),
+      );
+    } else {
+      g.setTransparency(0.12);
+      g.drawString(
+        watermarkText,
+        PdfStandardFont(PdfFontFamily.helvetica, 42, style: PdfFontStyle.bold),
+        brush: PdfSolidBrush(PdfColor(128, 128, 128)),
+        bounds: Rect.fromLTWH(-size.width / 2, -30, size.width, 60),
+        format: PdfStringFormat(alignment: PdfTextAlignment.center),
+      );
+    }
     g.restore();
   }
 }
@@ -47,7 +85,7 @@ String safeName(String name) =>
         : name.replaceAll(RegExp(r'[^\w\- ]'), '-').trim();
 
 Future<File> writePdf(PdfDocument doc, String name) async {
-  addWatermark(doc);
+  await addWatermark(doc);
   final bytes = await doc.save();
   doc.dispose();
   final dir = await getApplicationDocumentsDirectory();
