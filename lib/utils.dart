@@ -79,13 +79,39 @@ void copyPages(PdfDocument src, PdfDocument out, List<int> pages) {
   }
 }
 
+/// Pages copy karo, kuch pages ghuma kar bhi.
+void copyPagesRotated(PdfDocument src, PdfDocument out, List<int> pages,
+    Map<int, int> rotations) {
+  for (final i in pages) {
+    final page = src.pages[i];
+    final deg = ((rotations[i] ?? 0) % 360 + 360) % 360;
+    final section = out.sections!.add();
+    section.pageSettings.size = page.size;
+    section.pageSettings.margins.all = 0;
+    final newPage = section.pages.add();
+    newPage.graphics.drawPdfTemplate(page.createTemplate(), Offset.zero, page.size);
+    newPage.rotation = switch (deg) {
+      90 => PdfPageRotation.rotateAngle90,
+      180 => PdfPageRotation.rotateAngle180,
+      270 => PdfPageRotation.rotateAngle270,
+      _ => PdfPageRotation.rotateAngle0,
+    };
+  }
+}
+
 String safeName(String name) =>
     name.replaceAll(RegExp(r'[^\w\- ]'), '-').trim().isEmpty
         ? 'document'
         : name.replaceAll(RegExp(r'[^\w\- ]'), '-').trim();
 
-Future<File> writePdf(PdfDocument doc, String name) async {
+Future<File> writePdf(PdfDocument doc, String name,
+    {String? password}) async {
   await addWatermark(doc);
+  if (password != null && password.isNotEmpty) {
+    doc.security.userPassword = password;
+    doc.security.ownerPassword = password;
+    doc.security.algorithm = PdfEncryptionAlgorithm.aesx256Bit;
+  }
   final bytes = await doc.save();
   doc.dispose();
   final dir = await getApplicationDocumentsDirectory();

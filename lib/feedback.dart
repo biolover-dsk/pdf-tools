@@ -20,6 +20,21 @@ enum FeedbackKind {
   compress,
   rotate,
   error,
+  open,
+  scan,
+  sign,
+  print,
+  star,
+  folder,
+  importFile,
+  recycle,
+  text,
+  image,
+  convert,
+  watermark,
+  annotate,
+  edit,
+  page,
 }
 
 class SoundSettings {
@@ -32,7 +47,7 @@ Future<void> playFeedbackSound(FeedbackKind kind) async {
   if (SoundSettings.muted.value) return;
   try {
     await _player.stop();
-    await _player.play(AssetSource('sounds/${kind.name}.wav'));
+    await _player.play(AssetSource('sounds/${kind == FeedbackKind.importFile ? 'import' : kind.name}.wav'));
   } catch (_) {
     // Sound na chale to app rukna nahi chahiye.
   }
@@ -59,6 +74,21 @@ const _specs = <FeedbackKind, _Spec>{
   FeedbackKind.compress: _Spec(Icons.compress, Color(0xFFFF8A3D), 'Compress ho gaya'),
   FeedbackKind.rotate: _Spec(Icons.rotate_right, Color(0xFF5B8DEF), 'Rotate ho gaya'),
   FeedbackKind.error: _Spec(Icons.error, Color(0xFFE63946), 'Kuch gadbad hui'),
+  FeedbackKind.open: _Spec(Icons.folder_open, Color(0xFF066CFF), 'Khul raha hai'),
+  FeedbackKind.scan: _Spec(Icons.document_scanner, Color(0xFF00B4A2), 'Scan'),
+  FeedbackKind.sign: _Spec(Icons.gesture, Color(0xFFF15BB5), 'Sign'),
+  FeedbackKind.print: _Spec(Icons.print, Color(0xFF5B8DEF), 'Print'),
+  FeedbackKind.star: _Spec(Icons.star, Color(0xFFFFB703), 'Favorite'),
+  FeedbackKind.folder: _Spec(Icons.folder, Color(0xFFFFB703), 'Folder'),
+  FeedbackKind.importFile: _Spec(Icons.file_download, Color(0xFF00B4A2), 'Import'),
+  FeedbackKind.recycle: _Spec(Icons.recycling, Color(0xFF2EBA6B), 'Recycle bin'),
+  FeedbackKind.text: _Spec(Icons.text_fields, Color(0xFFFF8A3D), 'Text'),
+  FeedbackKind.image: _Spec(Icons.image, Color(0xFF2EBA6B), 'Image'),
+  FeedbackKind.convert: _Spec(Icons.swap_horiz, Color(0xFF9B5DE5), 'Convert'),
+  FeedbackKind.watermark: _Spec(Icons.water_drop, Color(0xFF00A8E8), 'Watermark'),
+  FeedbackKind.annotate: _Spec(Icons.draw, Color(0xFF9B5DE5), 'Annotate'),
+  FeedbackKind.edit: _Spec(Icons.edit, Color(0xFF066CFF), 'Edit'),
+  FeedbackKind.page: _Spec(Icons.description, Color(0xFF5B8DEF), 'Pages'),
 };
 
 /// Chhota animated overlay dikhata hai aur usi style ki sound bajata hai.

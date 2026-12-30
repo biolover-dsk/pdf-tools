@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' hide Split;
 import 'feedback.dart';
 import 'merge.dart';
+import 'pages.dart';
+import 'password.dart';
 import 'theme.dart';
 import 'split.dart';
 import 'tool_logo.dart';
@@ -11,16 +13,49 @@ class Home extends StatelessWidget {
   void _open(BuildContext context, Widget page) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
+  /// Har tool ki apni animation + sound style.
+  FeedbackKind _feedbackFor(LogoKind kind) => switch (kind) {
+        LogoKind.wordToPdf || LogoKind.pdfToWord || LogoKind.excelToPdf =>
+          FeedbackKind.convert,
+        LogoKind.imageToPdf || LogoKind.pdfToImage || LogoKind.longImage =>
+          FeedbackKind.image,
+        LogoKind.scan => FeedbackKind.scan,
+        LogoKind.textToPdf || LogoKind.addText => FeedbackKind.text,
+        LogoKind.editText => FeedbackKind.edit,
+        LogoKind.annotate => FeedbackKind.annotate,
+        LogoKind.sign => FeedbackKind.sign,
+        LogoKind.watermark => FeedbackKind.watermark,
+        LogoKind.pageNumbers || LogoKind.managePages => FeedbackKind.page,
+        LogoKind.rotate => FeedbackKind.rotate,
+        LogoKind.split => FeedbackKind.split,
+        LogoKind.merge => FeedbackKind.merge,
+        LogoKind.deletePages => FeedbackKind.delete,
+        LogoKind.compress => FeedbackKind.compress,
+        LogoKind.lock => FeedbackKind.lock,
+        LogoKind.unlock => FeedbackKind.unlock,
+        LogoKind.recent => FeedbackKind.open,
+        LogoKind.favorite => FeedbackKind.star,
+        LogoKind.folder => FeedbackKind.folder,
+        LogoKind.importFile => FeedbackKind.importFile,
+        LogoKind.recycle => FeedbackKind.recycle,
+        LogoKind.printDoc => FeedbackKind.print,
+      };
+
   Widget _tool(BuildContext context, LogoKind kind, String name, Color color, [Widget? page]) {
     return InkWell(
       borderRadius: BorderRadius.circular(16),
-      onTap: () {
-        showActionFeedback(context, FeedbackKind.tap, big: false);
+      onTap: () async {
+        // Har tool khulte waqt usi style ki animation + halki sound.
+        showActionFeedback(context, _feedbackFor(kind), message: name);
         if (page != null) {
-          _open(context, page);
+          await Future<void>.delayed(const Duration(milliseconds: 550));
+          if (context.mounted) _open(context, page);
         } else {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('$name jald aayega')));
+          await Future<void>.delayed(const Duration(milliseconds: 550));
+          if (context.mounted) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text('$name jald aayega')));
+          }
         }
       },
       child: Column(
@@ -107,16 +142,16 @@ class Home extends StatelessWidget {
             _tool(context, LogoKind.sign, 'Sign', Colors.pink),
             _tool(context, LogoKind.watermark, 'Add watermark', Colors.cyan),
             _tool(context, LogoKind.pageNumbers, 'Page numbers', Colors.orange),
-            _tool(context, LogoKind.rotate, 'Rotate', Colors.indigo),
+            _tool(context, LogoKind.rotate, 'Rotate', Colors.indigo, const PagesTool(mode: PagesMode.rotate)),
           ]),
           _section('Manage', [
             _tool(context, LogoKind.split, 'Split', Colors.blue, const Split()),
             _tool(context, LogoKind.merge, 'Merge', Colors.purple, const Merge()),
-            _tool(context, LogoKind.managePages, 'Manage pages', Colors.teal),
-            _tool(context, LogoKind.deletePages, 'Delete pages', Colors.red),
+            _tool(context, LogoKind.managePages, 'Manage pages', Colors.teal, const PagesTool(mode: PagesMode.manage)),
+            _tool(context, LogoKind.deletePages, 'Delete pages', Colors.red, const PagesTool(mode: PagesMode.deletePages)),
             _tool(context, LogoKind.compress, 'Compress', Colors.orange),
-            _tool(context, LogoKind.lock, 'Lock', Colors.grey),
-            _tool(context, LogoKind.unlock, 'Unlock', Colors.green),
+            _tool(context, LogoKind.lock, 'Lock', Colors.pink, const PasswordTool(lock: true)),
+            _tool(context, LogoKind.unlock, 'Unlock', Colors.green, const PasswordTool(lock: false)),
           ]),
           _section('Other', [
             _tool(context, LogoKind.recent, 'Recent', Colors.blue),
