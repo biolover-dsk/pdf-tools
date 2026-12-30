@@ -91,10 +91,10 @@ void copyPagesRotated(PdfDocument src, PdfDocument out, List<int> pages,
     final newPage = section.pages.add();
     newPage.graphics.drawPdfTemplate(page.createTemplate(), Offset.zero, page.size);
     newPage.rotation = switch (deg) {
-      90 => PdfPageRotation.rotateAngle90,
-      180 => PdfPageRotation.rotateAngle180,
-      270 => PdfPageRotation.rotateAngle270,
-      _ => PdfPageRotation.rotateAngle0,
+      90 => PdfPageRotateAngle.rotateAngle90,
+      180 => PdfPageRotateAngle.rotateAngle180,
+      270 => PdfPageRotateAngle.rotateAngle270,
+      _ => PdfPageRotateAngle.rotateAngle0,
     };
   }
 }
