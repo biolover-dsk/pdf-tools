@@ -28,14 +28,18 @@ jobs:
           sed -i 's/android:label="[^"]*"/android:label="PDF Tools SHUBH"/' android/app/src/main/AndroidManifest.xml
           python3 - <<'EOF'
           import pathlib, glob
-          # local_auth ke liye FragmentActivity + biometric permission
+          # Part 9: native/MainActivity.kt splice karo (package line generated wali rakho)
+          # Isme FlutterFragmentActivity (local_auth) + Gallery MediaStore channel hai.
+          native = pathlib.Path('native/MainActivity.kt').read_text()
           for fp in glob.glob('android/app/src/main/kotlin/**/MainActivity.kt', recursive=True):
               p=pathlib.Path(fp); t=p.read_text()
-              t=t.replace('import io.flutter.embedding.android.FlutterActivity',
-                          'import io.flutter.embedding.android.FlutterFragmentActivity')
-              t=t.replace(': FlutterActivity()', ': FlutterFragmentActivity()')
-              p.write_text(t); print('MainActivity:', fp)
+              pkg = [l for l in t.splitlines() if l.strip().startswith('package ')][0]
+              p.write_text(pkg + '\n\n' + native)
+              print('MainActivity spliced:', fp, pkg)
           m=pathlib.Path('android/app/src/main/AndroidManifest.xml'); t=m.read_text()
+          if 'WRITE_EXTERNAL_STORAGE' not in t:
+              t=t.replace('<application',
+                '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>\n    <application',1)
           if 'USE_BIOMETRIC' not in t:
               t=t.replace('<application',
                 '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>\n    <application',1)

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Split;
+import 'export.dart';
 import 'feedback.dart';
 import 'merge.dart';
 import 'pages.dart';
@@ -142,8 +143,8 @@ class Home extends StatelessWidget {
             _tool(context, LogoKind.imageToPdf, 'Image to PDF', Colors.green, const Merge(images: true)),
             _tool(context, LogoKind.scan, 'Scan to PDF', Colors.teal, const ScanToPdf()),
             _tool(context, LogoKind.textToPdf, 'Text to PDF', Colors.orange, const TextToPdf()),
-            _tool(context, LogoKind.pdfToImage, 'PDF to image', Colors.purple, const PdfConvertTool(mode: ConvertMode.toImages)),
-            _tool(context, LogoKind.longImage, 'Long image', Colors.indigo, const PdfConvertTool(mode: ConvertMode.longImage)),
+            _tool(context, LogoKind.pdfToImage, 'PDF to image', Colors.purple, const ExportTool(long: false)),
+            _tool(context, LogoKind.longImage, 'Long image', Colors.indigo, const ExportTool(long: true)),
             _tool(context, LogoKind.excelToPdf, 'Excel to PDF', Colors.green, const OfficeTool(mode: OfficeMode.excelToPdf)),
           ]),
           _section('Edit', [
