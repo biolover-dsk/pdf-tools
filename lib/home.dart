@@ -16,6 +16,7 @@ import 'part5.dart';
 import 'part6.dart';
 import 'part7.dart';
 import 'part8.dart';
+import 'part13.dart';
 import 'password.dart';
 import 'settings.dart';
 import 'theme.dart';
@@ -129,7 +130,7 @@ class ToolsPage extends StatelessWidget {
             _tool(context, LogoKind.pdfToWord, 'PDF to Word', Colors.red, const OfficeTool(mode: OfficeMode.pdfToWord)),
             _tool(context, LogoKind.imageToPdf, 'Image to PDF', Colors.green, const ImageScanPdfTool(mode: ImagePdfMode.image)),
             _tool(context, LogoKind.scan, 'Scan to PDF', Colors.teal, const ImageScanPdfTool(mode: ImagePdfMode.scan)),
-            _tool(context, LogoKind.textToPdf, 'Text to PDF', Colors.orange, const TextToPdf()),
+            _tool(context, LogoKind.textToPdf, 'Text to PDF', Colors.orange, const TextToPdfPro()),
             _tool(context, LogoKind.pdfToImage, 'PDF to image', Colors.purple, const ExportTool(long: false)),
             _tool(context, LogoKind.longImage, 'Long image', Colors.indigo, const ExportTool(long: true)),
             _tool(context, LogoKind.excelToPdf, 'Excel to PDF', Colors.green, const OfficeTool(mode: OfficeMode.excelToPdf)),
@@ -148,7 +149,7 @@ class ToolsPage extends StatelessWidget {
             _tool(context, LogoKind.merge, 'Merge', Colors.purple, const Merge()),
             _tool(context, LogoKind.managePages, 'Manage pages', Colors.teal, const PagesTool(mode: PagesMode.manage)),
             _tool(context, LogoKind.deletePages, 'Delete pages', Colors.red, const PagesTool(mode: PagesMode.deletePages)),
-            _tool(context, LogoKind.compress, 'Compress', Colors.orange, const PdfConvertTool(mode: ConvertMode.compress)),
+            _tool(context, LogoKind.compress, 'Compress', Colors.orange, const CompressorPro()),
             _tool(context, LogoKind.lock, 'Lock', Colors.pink, const PasswordTool(lock: true)),
             _tool(context, LogoKind.unlock, 'Unlock', Colors.green, const PasswordTool(lock: false)),
           ]),
