@@ -105,8 +105,8 @@ String safeName(String name) =>
         : name.replaceAll(RegExp(r'[^\w\- ]'), '-').trim();
 
 Future<File> writePdf(PdfDocument doc, String name,
-    {String? password}) async {
-  await addWatermark(doc);
+    {String? password, bool applyWatermark = true}) async {
+  if (applyWatermark) await addWatermark(doc);
   if (password != null && password.isNotEmpty) {
     doc.security.userPassword = password;
     doc.security.ownerPassword = password;

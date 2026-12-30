@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Split;
 import 'feedback.dart';
 import 'merge.dart';
 import 'pages.dart';
+import 'part5.dart';
 import 'password.dart';
 import 'theme.dart';
 import 'split.dart';
@@ -129,10 +130,10 @@ class Home extends StatelessWidget {
             _tool(context, LogoKind.wordToPdf, 'Word to PDF', Colors.blue),
             _tool(context, LogoKind.pdfToWord, 'PDF to Word', Colors.red),
             _tool(context, LogoKind.imageToPdf, 'Image to PDF', Colors.green, const Merge(images: true)),
-            _tool(context, LogoKind.scan, 'Scan to PDF', Colors.teal),
-            _tool(context, LogoKind.textToPdf, 'Text to PDF', Colors.orange),
-            _tool(context, LogoKind.pdfToImage, 'PDF to image', Colors.purple),
-            _tool(context, LogoKind.longImage, 'Long image', Colors.indigo),
+            _tool(context, LogoKind.scan, 'Scan to PDF', Colors.teal, const ScanToPdf()),
+            _tool(context, LogoKind.textToPdf, 'Text to PDF', Colors.orange, const TextToPdf()),
+            _tool(context, LogoKind.pdfToImage, 'PDF to image', Colors.purple, const PdfConvertTool(mode: ConvertMode.toImages)),
+            _tool(context, LogoKind.longImage, 'Long image', Colors.indigo, const PdfConvertTool(mode: ConvertMode.longImage)),
             _tool(context, LogoKind.excelToPdf, 'Excel to PDF', Colors.green),
           ]),
           _section('Edit', [
@@ -140,8 +141,8 @@ class Home extends StatelessWidget {
             _tool(context, LogoKind.addText, 'Add text', Colors.teal),
             _tool(context, LogoKind.annotate, 'Annotate', Colors.purple),
             _tool(context, LogoKind.sign, 'Sign', Colors.pink),
-            _tool(context, LogoKind.watermark, 'Add watermark', Colors.cyan),
-            _tool(context, LogoKind.pageNumbers, 'Page numbers', Colors.orange),
+            _tool(context, LogoKind.watermark, 'Add watermark', Colors.cyan, const StampTool(mode: StampMode.watermark)),
+            _tool(context, LogoKind.pageNumbers, 'Page numbers', Colors.orange, const StampTool(mode: StampMode.pageNumbers)),
             _tool(context, LogoKind.rotate, 'Rotate', Colors.indigo, const PagesTool(mode: PagesMode.rotate)),
           ]),
           _section('Manage', [
@@ -149,7 +150,7 @@ class Home extends StatelessWidget {
             _tool(context, LogoKind.merge, 'Merge', Colors.purple, const Merge()),
             _tool(context, LogoKind.managePages, 'Manage pages', Colors.teal, const PagesTool(mode: PagesMode.manage)),
             _tool(context, LogoKind.deletePages, 'Delete pages', Colors.red, const PagesTool(mode: PagesMode.deletePages)),
-            _tool(context, LogoKind.compress, 'Compress', Colors.orange),
+            _tool(context, LogoKind.compress, 'Compress', Colors.orange, const PdfConvertTool(mode: ConvertMode.compress)),
             _tool(context, LogoKind.lock, 'Lock', Colors.pink, const PasswordTool(lock: true)),
             _tool(context, LogoKind.unlock, 'Unlock', Colors.green, const PasswordTool(lock: false)),
           ]),
