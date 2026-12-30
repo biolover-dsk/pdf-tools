@@ -40,6 +40,14 @@ jobs:
               t=t.replace('<application',
                 '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>\n    <application',1)
               m.write_text(t)
+          # ML Kit Hindi (Devanagari) model + R8 band (missing script classes)
+          kts=pathlib.Path('android/app/build.gradle.kts')
+          if kts.exists():
+              t2=kts.read_text()
+              t2=t2.replace('signingConfig = signingConfigs.getByName("debug")',
+                  'signingConfig = signingConfigs.getByName("debug")\n            isMinifyEnabled = false\n            isShrinkResources = false')
+              t2+='\ndependencies {\n    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")\n}\n'
+              kts.write_text(t2)
           for fp in ['android/app/build.gradle.kts','android/app/build.gradle']:
               p=pathlib.Path(fp)
               if p.exists():
